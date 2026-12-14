@@ -79,19 +79,18 @@ ProofPick은 실시간 검색과 모델 기반 extraction을 사용합니다. �
 
 ## Architecture
 
-```text
-Browser
-  ↓
-Next.js + TypeScript + Tailwind CSS (Vercel)
-  ↓  POST /api/analyses
-FastAPI + Pydantic (Railway)
-  ├─ Product catalog / resolver
-  ├─ Query generation
-  ├─ Source registry / filtering / evidence processing
-  ├─ Claim extraction / grounding / clustering
-  ├─ Confidence / decision / counter-evidence
-  ├─ Tavily Search API
-  └─ OpenAI API
+```mermaid
+flowchart TB
+    V["Vercel · Next.js"] -->|화면과 스크립트 제공| UI["브라우저 · 제품 입력과 결과 표시"]
+    UI -->|POST /api/analyses| API["Railway · FastAPI / Pydantic"]
+    API -->|동기 분석 결과| UI
+    API --> R["AnalysisRuntimeService<br/>제품 식별 · 검색어 생성"]
+    R --> E["출처 필터링 · 근거 정리"]
+    E <-->|공개 자료 검색| T["Tavily Search API"]
+    E --> C["주장 추출 · 근거 대조 · 군집화"]
+    C <-->|구조화 추출 · 임베딩| O["OpenAI API"]
+    C --> D["신뢰도 평가 · 반대 근거 검토 · 구매 판단"]
+    D --> API
 ```
 
 현재 live demo는 하나의 동기식 분석 요청으로 실행됩니다. PostgreSQL/Supabase 호환 초기 schema와 migration은 저장소에 있지만, live 분석 경로는 remote database persistence를 사용하지 않습니다.
